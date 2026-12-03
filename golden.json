@@ -1,0 +1,24 @@
+[
+  {"level": "оңай", "q": "Клиенттер саны қанша?",
+   "sql": "SELECT COUNT(*) FROM shop_customer"},
+  {"level": "оңай", "q": "Әр санаттағы тауар саны",
+   "sql": "SELECT category, COUNT(*) FROM shop_product GROUP BY category"},
+  {"level": "оңай", "q": "Ең қымбат 3 тауардың атауы мен бағасы",
+   "sql": "SELECT name, price FROM shop_product ORDER BY price DESC LIMIT 3"},
+
+  {"level": "орташа", "q": "Әр қаладағы тапсырыстар саны",
+   "sql": "SELECT c.city, COUNT(*) FROM shop_order o JOIN shop_customer c ON c.id = o.customer_id GROUP BY c.city"},
+  {"level": "орташа", "q": "Әр санат бойынша сатылған тауарлар саны (дана)",
+   "sql": "SELECT p.category, SUM(i.quantity) FROM shop_orderitem i JOIN shop_product p ON p.id = i.product_id JOIN shop_order o ON o.id = i.order_id WHERE o.status = 'paid' GROUP BY p.category"},
+  {"level": "орташа", "q": "Ең көп төлеген 5 клиенттің аты және сомасы",
+   "sql": "SELECT c.name, SUM(i.quantity * i.price) AS total FROM shop_customer c JOIN shop_order o ON o.customer_id = c.id JOIN shop_orderitem i ON i.order_id = o.id WHERE o.status = 'paid' GROUP BY c.id ORDER BY total DESC LIMIT 5"},
+  {"level": "орташа", "q": "Ноутбук сатып алған (төлеген) клиенттер саны",
+   "sql": "SELECT COUNT(DISTINCT o.customer_id) FROM shop_order o JOIN shop_orderitem i ON i.order_id = o.id JOIN shop_product p ON p.id = i.product_id WHERE p.name = 'Ноутбук' AND o.status = 'paid'"},
+
+  {"level": "қиын", "q": "Өткен айдағы түсім қанша?",
+   "sql": "SELECT SUM(i.quantity * i.price) FROM shop_orderitem i JOIN shop_order o ON o.id = i.order_id WHERE o.status = 'paid' AND o.created_at >= date_trunc('month', NOW()) - INTERVAL '1 month' AND o.created_at < date_trunc('month', NOW())"},
+  {"level": "қиын", "q": "Әр қаладағы орташа чек (төленген тапсырыстар бойынша)",
+   "sql": "SELECT city, AVG(total) FROM (SELECT c.city AS city, SUM(i.quantity * i.price) AS total FROM shop_order o JOIN shop_customer c ON c.id = o.customer_id JOIN shop_orderitem i ON i.order_id = o.id WHERE o.status = 'paid' GROUP BY o.id) t GROUP BY city"},
+  {"level": "қиын", "q": "Әр айдағы бас тартылған тапсырыстар саны",
+   "sql": "SELECT to_char(created_at, 'YYYY-MM'), COUNT(*) FROM shop_order WHERE status = 'cancelled' GROUP BY 1"}
+]
