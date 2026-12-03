@@ -30,23 +30,38 @@ def run(get_sql):
     for q in QUESTIONS + REPEATS:
         t = time.perf_counter()
         run_readonly(get_sql(q))
-        times.append((time.perf_counter() - t) * 1000)
+        times.append(round((time.perf_counter() - t) * 1000))
         time.sleep(PAUSE)
-    return {"ms": round(sum(times) / len(times)), "calls": STATS["calls"],
-            "in": STATS["in"], "out": STATS["out"]}
+    return times, dict(STATS)
+
+
+def avg(xs):
+    return round(sum(xs) / len(xs))
 
 
 class Command(BaseCommand):
     help = "10 сұрақ (5-еуі қайталанатын): кэшсіз және кэшпен уақыт пен LLM шақыру саны"
 
     def handle(self, *args, **options):
-        no_cache = run(ask_sql)
-        r.delete(*[cache_key(q) for q in QUESTIONS])  # кэшті тазалап, басынан бастаймыз
-        cache = run(lambda q: cached_answer(q)[0])
+        no_cache, s1 = run(ask_sql)
 
-        self.stdout.write(f"{'':<28}{'Кэшсіз':>10}{'Кэшпен':>10}")
-        self.stdout.write(f"{'Орташа уақыт, мс':<28}{no_cache['ms']:>10}{cache['ms']:>10}")
-        self.stdout.write(f"{'LLM шақыру саны':<28}{no_cache['calls']:>10}{cache['calls']:>10}")
-        for name, k in [("Кіріс токендер", "in"), ("Шығыс токендер", "out")]:
-            self.stdout.write(f"{name:<28}{no_cache[k]:>10}{cache[k]:>10}")
-        json.dump({"no_cache": no_cache, "cache": cache}, open("measure.json", "w"), indent=2)  # cost командасы оқиды
+        r.delete(*[cache_key(q) for q in QUESTIONS])  # кэшті тазалап, басынан бастаймыз
+        hits = []
+
+        def from_cache(q):
+            sql, hit = cached_answer(q)
+            hits.append(hit)
+            return sql
+
+        cache, s2 = run(from_cache)
+
+        self.stdout.write(f"{'№':<3}{'Сұрақ':<42}{'Кэшсіз':>8}{'Кэшпен':>8}  Жауап")
+        for i, q in enumerate(QUESTIONS + REPEATS):
+            src = "кэштен" if hits[i] else "LLM"
+            self.stdout.write(f"{i + 1:<3}{q[:40]:<42}{no_cache[i]:>8}{cache[i]:>8}  {src}")
+        self.stdout.write("")
+        self.stdout.write(f"{'Орташа уақыт, мс (10 сұрақ)':<45}{avg(no_cache):>8}{avg(cache):>8}")
+        self.stdout.write(f"{'Орташа уақыт, мс (қайталанған 5)':<45}{avg(no_cache[5:]):>8}{avg(cache[5:]):>8}")
+        self.stdout.write(f"{'LLM шақыру саны':<45}{s1['calls']:>8}{s2['calls']:>8}")
+        self.stdout.write(f"{'Токендер (кіріс + шығыс)':<45}{s1['in'] + s1['out']:>8}{s2['in'] + s2['out']:>8}")
+        json.dump({"no_cache": s1, "cache": s2}, open("measure.json", "w"), indent=2)  # cost командасы оқиды

@@ -51,6 +51,10 @@ python manage.py backup                                   # 6) pg_dump → pg_re
 python manage.py cost                                     # көлем және айлық шығын
 ```
 
+## Нәтижелер
+
+Әр қадамның шығысы `results/` папкасында: `1_migrate` … `8_cost`.
+
 ## Екі қорғаныс
 
 1. Кодта: `validate_sql()` — тек бір SELECT, рұқсат етілген кестелер, LIMIT.

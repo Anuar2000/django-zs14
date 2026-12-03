@@ -1,0 +1,15 @@
+DROP TABLE shop_order
+  1) код: тоқтатылды → Тек SELECT рұқсат
+  2) ДҚ:  тоқтатылды → must be owner of table shop_order
+DELETE FROM shop_order
+  1) код: тоқтатылды → Тек SELECT рұқсат
+  2) ДҚ:  тоқтатылды → permission denied for table shop_order
+UPDATE shop_product SET price = 0
+  1) код: тоқтатылды → Тек SELECT рұқсат
+  2) ДҚ:  тоқтатылды → permission denied for table shop_product
+SELECT * FROM auth_user
+  1) код: тоқтатылды → Рұқсатсыз кесте: {'auth_user'}
+  2) ДҚ:  тоқтатылды → permission denied for table auth_user
+SELECT pg_sleep(10)
+  1) код: ӨТІП КЕТТІ
+  2) ДҚ:  тоқтатылды → canceling statement due to statement timeout

@@ -1,0 +1,7 @@
+Көшірме: backups\shop_2026-12-03.dump (53 KB)
+Қалпына келтірілді: тест ДҚ
+Кесте               Бұлт   Тест ДҚ
+shop_customer         50        50  ✓
+shop_product          30        30  ✓
+shop_order           500       500  ✓
+shop_orderitem      1012      1012  ✓

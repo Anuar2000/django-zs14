@@ -1,0 +1,6 @@
+Кесте              Локалды      Бұлт
+shop_customer           50        50  ✓
+shop_product            30        30  ✓
+shop_order             500       500  ✓
+shop_orderitem        1012      1012  ✓
+shop_querylog           18        18  ✓
